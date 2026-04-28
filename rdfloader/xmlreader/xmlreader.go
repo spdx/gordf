@@ -66,11 +66,20 @@ func (xmlReader *XMLReader) readAttribute() (attr Attribute, err error) {
 	}
 	if nextRune != '=' {
 		err = errors.New("expected an assignment sign (=)")
+		if err != nil {
+			return attr, err
+		}
 	}
 
 	firstQuote, err := xmlReader.readARune()
+	if err != nil {
+		return attr, err
+	}
 	if !(firstQuote == '\'' || firstQuote == '"') {
 		err = errors.New("assignment operator must be followed by an attribute enclosed within quotes")
+		if err != nil {
+			return attr, err
+		}
 	}
 
 	// read till next quote or a blank character.
@@ -291,6 +300,9 @@ func (xmlReader *XMLReader) readOpeningTag() (tag Tag, isProlog, blockComplete b
 		if nextRune != '>' {
 			err = errors.New("expected closing angular bracket after /")
 		}
+		if err != nil {
+			return tag, isProlog, blockComplete, err
+		}
 	}
 	return tag, isProlog, blockComplete, err
 }
@@ -394,7 +406,7 @@ func (xmlReader *XMLReader) readBlock() (block Block, err error) {
 			}
 		}
 	}
-	xmlReader.ignoreWhiteSpace()  // if any
+	xmlReader.ignoreWhiteSpace() // if any
 	closingTag, err := xmlReader.readClosingTag()
 	if err != nil {
 		return block, err
